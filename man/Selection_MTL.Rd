@@ -7,7 +7,7 @@ Selection_MTL(
   lambda1,
   lambda2 = 0,
   task_groups = NULL,
-  beta = 0.1,
+  beta = 0.01,
   task_weights = NULL,
   standardize = TRUE,
   complete = TRUE,
