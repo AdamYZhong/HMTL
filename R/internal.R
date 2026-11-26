@@ -86,12 +86,7 @@
   
   beta <- as.matrix(beta)
   
-  gradient <- matrix(
-    0,
-    nrow = nrow(beta),
-    ncol = ncol(beta),
-    dimnames = dimnames(beta)
-  )
+  gradient <- matrix(0,nrow = nrow(beta),ncol = ncol(beta),dimnames = dimnames(beta))
   
   for (g in seq_along(task_groups)) {
     
@@ -104,16 +99,10 @@
     beta_g <- beta[, idx, drop = FALSE]
     B_g <- rowMeans(beta_g)
     
-    difference <- sweep(
-      beta_g,
-      MARGIN = 1,
-      STATS = B_g,
-      FUN = "-"
-    )
+    difference <- sweep(beta_g,MARGIN = 1,STATS = B_g,FUN = "-")
     
     # The factor 2 corresponds to a penalty defined as sum(difference^2).
-    gradient[, idx] <-
-      gradient[, idx, drop = FALSE] + 2 * difference
+    gradient[, idx] <- gradient[, idx, drop = FALSE] + 2 * difference
   }
   
   gradient
@@ -157,13 +146,7 @@
     
     score <- -as.vector(crossprod(x, u)) / n
     
-    loss <- sum(
-      ifelse(
-        abs_u <= tau,
-        0.5 * u_raw^2,
-        tau * abs_u - 0.5 * tau^2
-      )
-    ) / n
+    loss <- sum(ifelse(abs_u <= tau,0.5 * u_raw^2,tau * abs_u - 0.5 * tau^2)) / n
     
   } else {
     stop(paste0("Unknown continuous-loss method: ", method))
@@ -206,9 +189,7 @@
   score <- -as.vector(crossprod(x, u)) / n
   
   # Stable evaluation of log(1 + exp(eta)) - y * eta.
-  loss <- sum(
-    pmax(eta, 0) + log1p(exp(-abs(eta))) - y * eta
-  ) / n
+  loss <- sum(pmax(eta, 0) + log1p(exp(-abs(eta))) - y * eta) / n
   
   list(
     score = score,
@@ -278,49 +259,39 @@
   
   if (type_key == "regression") {
     
-    out <- .cont_loss(
-      x = task$x,
-      y = task$y,
-      beta = beta,
-      method = "regression"
-    )
+    out <- .cont_loss(x = task$x,
+                      y = task$y,
+                      beta = beta,
+                      method = "regression")
     
   } else if (type_key == "huber regression") {
     
-    out <- .cont_loss(
-      x = task$x,
-      y = task$y,
-      beta = beta,
-      tau = task$tau_effective,
-      method = "Huber regression"
-    )
+    out <- .cont_loss(x = task$x,
+                      y = task$y,
+                      beta = beta,
+                      tau = task$tau_effective,
+                      method = "Huber regression")
     
   } else if (type_key == "adaptive huber") {
     
-    out <- .cont_loss(
-      x = task$x,
-      y = task$y,
-      beta = beta,
-      tau = task$tau_effective,
-      method = "adaptive Huber"
-    )
+    out <- .cont_loss(x = task$x,
+                      y = task$y,
+                      beta = beta,
+                      tau = task$tau_effective,
+                      method = "adaptive Huber")
     
   } else if (type_key == "logistic regression") {
     
-    out <- .binary_loss(
-      x = task$x,
-      y = task$y,
-      beta = beta
-    )
+    out <- .binary_loss(x = task$x,
+                        y = task$y,
+                        beta = beta)
     
   } else if (type_key == "aft exponential") {
     
-    out <- .aft_exp_loss(
-      x = task$x,
-      y = task$y,
-      delta = task$delta,
-      beta = beta
-    )
+    out <- .aft_exp_loss(x = task$x,
+                         y = task$y,
+                         delta = task$delta,
+                         beta = beta)
     
   } else {
     
@@ -346,7 +317,7 @@
     lambda1,
     lambda2 = 0,
     task_groups = NULL,
-    beta = 0.1,
+    beta = 0.01,
     gamma = 1,
     standardize = TRUE,
     adaptive_divisor = 10,
@@ -438,12 +409,7 @@
   
   n <- integer(K)
   task_weights <- numeric(K)
-  x_scales <- matrix(
-    1,
-    nrow = p,
-    ncol = K,
-    dimnames = list(first_feature_names, NULL)
-  )
+  x_scales <- matrix(1,nrow = p,ncol = K,dimnames = list(first_feature_names, NULL))
   
   canonical_type <- character(K)
   
@@ -457,12 +423,7 @@
     ]
     
     if (length(missing_fields) > 0L) {
-      stop(
-        paste0(
-          "Task ", k, " is missing: ",
-          paste(missing_fields, collapse = ", "), "."
-        )
-      )
+      stop( paste0("Task ", k, " is missing: ",paste(missing_fields, collapse = ", "), "."))
     }
     
     task$x <- as.matrix(task$x)
@@ -478,10 +439,7 @@
     if (!is.null(feature_names_k) &&
         !identical(feature_names_k, first_feature_names)) {
       stop(
-        paste0(
-          "Predictor names and order for task ", k,
-          " do not match the first task."
-        )
+        paste0("Predictor names and order for task ", k," do not match the first task.")
       )
     }
     
@@ -505,16 +463,13 @@
     
     if (length(type_key) != 1L || !type_key %in% allowed_types) {
       stop(
-        paste0(
-          "Unknown type for task ", k, ": ", task$type,
-          ". Allowed types are: regression, Huber regression, ",
-          "adaptive Huber, logistic regression, and AFT exponential."
-        )
+        paste0("Unknown type for task ", k, ": ", task$type,
+               ". Allowed types are: regression, Huber regression, ",
+               "adaptive Huber, logistic regression, and AFT exponential.")
       )
     }
     
-    canonical_type[k] <- switch(
-      type_key,
+    canonical_type[k] <- switch(type_key,
       "regression" = "regression",
       "huber regression" = "Huber regression",
       "adaptive huber" = "adaptive Huber",
@@ -546,9 +501,7 @@
       
       task$delta <- as.numeric(task$delta)
       
-      if (length(task$delta) != n[k] ||
-          anyNA(task$delta) ||
-          !all(task$delta %in% c(0, 1))) {
+      if (length(task$delta) != n[k] || anyNA(task$delta) || !all(task$delta %in% c(0, 1))) {
         stop(paste0("delta must be a length-n 0/1 vector for task ", k, "."))
       }
       
@@ -561,8 +514,7 @@
       
       task$tau <- if (is.null(task$tau)) 1.45 else task$tau
       
-      if (length(task$tau) != 1L ||
-          !is.finite(task$tau) || task$tau <= 0) {
+      if (length(task$tau) != 1L || !is.finite(task$tau) || task$tau <= 0) {
         stop(paste0("tau must be positive and finite for task ", k, "."))
       }
       
@@ -575,8 +527,7 @@
       # calculated once below and then held fixed during optimization.
       task$tau <- if (is.null(task$tau)) 1.45 else task$tau
       
-      if (length(task$tau) != 1L ||
-          !is.finite(task$tau) || task$tau <= 0) {
+      if (length(task$tau) != 1L || !is.finite(task$tau) || task$tau <= 0) {
         stop(paste0("tau must be positive and finite for task ", k, "."))
       }
     }
@@ -585,14 +536,7 @@
       
       scale_k <- apply(task$x, 2, stats::sd)
       scale_k[!is.finite(scale_k) | scale_k == 0] <- 1
-      
-      task$x <- sweep(
-        task$x,
-        MARGIN = 2,
-        STATS = scale_k,
-        FUN = "/"
-      )
-      
+      task$x <- sweep( task$x,MARGIN = 2,STATS = scale_k,FUN = "/")
       x_scales[, k] <- scale_k
     }
     
@@ -642,8 +586,7 @@
       next
     }
     
-    initial_residual <- tasks_work[[k]]$y -
-      as.vector(tasks_work[[k]]$x %*% beta[, k])
+    initial_residual <- tasks_work[[k]]$y - as.vector(tasks_work[[k]]$x %*% beta[, k])
     
     residual_scale <- stats::sd(initial_residual)
     
@@ -651,11 +594,7 @@
       residual_scale <- 1
     }
     
-    tasks_work[[k]]$tau_effective <-
-      tasks_work[[k]]$tau *
-      residual_scale *
-      sqrt(n[k] / log(max(p, 2))) /
-      adaptive_divisor
+    tasks_work[[k]]$tau_effective <- sqrt(n[k] / log(max(p, 2))) * tasks_work[[k]]$tau * residual_scale / adaptive_divisor
   }
   
   
@@ -685,9 +624,7 @@
           any(idx < 1L | idx > K) ||
           anyDuplicated(idx) > 0L) {
         stop(
-          paste0(
-            "Task group ", g,
-            " must contain unique integer task indices between 1 and K."
+          paste0("Task group ", g, " must contain unique integer task indices between 1 and K."
           )
         )
       }
@@ -732,34 +669,19 @@
   
   evaluate_loss <- function(beta_now) {
     
-    gradient <- matrix(
-      0,
-      nrow = p,
-      ncol = K,
-      dimnames = dimnames(beta_now)
-    )
+    gradient <- matrix(0, nrow = p, ncol = K, dimnames = dimnames(beta_now) )
     
     loss <- numeric(K)
     
     for (k in seq_len(K)) {
-      
-      out <- .task_loss(
-        task = tasks_work[[k]],
-        beta = beta_now[, k]
-      )
-      
+      out <- .task_loss( task = tasks_work[[k]], beta = beta_now[, k])
       gradient[, k] <- as.numeric(out$score)
       loss[k] <- as.numeric(out$loss)
     }
     
     names(loss) <- task_names
     
-    weighted_gradient <- sweep(
-      gradient,
-      MARGIN = 2,
-      STATS = task_weights,
-      FUN = "*"
-    )
+    weighted_gradient <- sweep( gradient, MARGIN = 2, STATS = task_weights, FUN = "*")
     
     list(
       gradient = weighted_gradient,
@@ -816,15 +738,13 @@
     gradient <- eval_theta$gradient
     
     if (use_similarity) {
-      gradient <- gradient + lambda2 *
-        .similarity_gradient(theta, task_groups)
+      gradient <- gradient + lambda2 * .similarity_gradient(theta, task_groups)
     }
     
     f_theta <- eval_theta$weighted_loss
     
     if (use_similarity) {
-      f_theta <- f_theta + lambda2 *
-        .similarity_penalty_value(theta, task_groups)
+      f_theta <- f_theta + lambda2 * .similarity_penalty_value(theta, task_groups)
     }
     
     gamma_try <- gamma
@@ -834,22 +754,14 @@
       
       z <- theta - gradient / gamma_try
       
-      beta_new <- .group_penalty(
-        z = z,
-        lambda = lambda1,
-        gamma = gamma_try
-      )
+      beta_new <- .group_penalty( z = z, lambda = lambda1, gamma = gamma_try)
       
       f_new <- smooth_objective(beta_new)
       delta_beta <- beta_new - theta
       
-      upper_bound <-
-        f_theta +
-        sum(gradient * delta_beta) +
-        gamma_try * sum(delta_beta^2) / 2
+      upper_bound <- f_theta + sum(gradient * delta_beta) + gamma_try * sum(delta_beta^2) / 2
       
-      if (is.finite(f_new) &&
-          f_new <= upper_bound + 1e-12 * max(1, abs(f_theta))) {
+      if (is.finite(f_new) && f_new <= upper_bound + 1e-12 * max(1, abs(f_theta))) {
         accepted <- TRUE
         break
       }
@@ -879,35 +791,23 @@
     
     objective <- eval_new$weighted_loss + penalty1 + penalty2
     
-    history[iter, c(
-      "loss",
-      "group_penalty",
-      "similarity_penalty",
-      "objective",
-      "difference",
-      "gamma",
-      "backtracking_steps"
-    )] <- list(
-      eval_new$weighted_loss,
-      penalty1,
-      penalty2,
-      objective,
-      difference,
-      gamma,
-      bt
-    )
+    history[iter, c("loss","group_penalty","similarity_penalty","objective",
+                    "difference","gamma","backtracking_steps")] <- list(eval_new$weighted_loss,
+                                                                        penalty1,
+                                                                        penalty2,
+                                                                        objective,
+                                                                        difference,
+                                                                        gamma,
+                                                                        bt)
     
     iter_done <- iter
     
     if (verbose) {
-      cat(
-        "Iteration:", iter,
-        "| Objective:", signif(objective, 7),
-        "| Difference:", signif(difference, 5),
-        "| Gamma:", signif(gamma, 5),
-        "| Backtracking:", bt,
-        "\n"
-      )
+      cat("Iteration:", iter,"| Objective:", signif(objective, 7),
+          "| Difference:", signif(difference, 5),
+          "| Gamma:", signif(gamma, 5),
+          "| Backtracking:", bt,
+          "\n")
     }
     
     if (difference <= tol) {
@@ -957,11 +857,7 @@
   
   if (use_similarity) {
     
-    B_hat <- vapply(
-      task_groups,
-      function(idx) rowMeans(beta_hat[, idx, drop = FALSE]),
-      numeric(p)
-    )
+    B_hat <- vapply(task_groups,function(idx) rowMeans(beta_hat[, idx, drop = FALSE]),numeric(p))
     
     if (is.null(dim(B_hat))) {
       B_hat <- matrix(B_hat, ncol = 1L)
@@ -973,8 +869,7 @@
       group_names <- paste0("Group_", seq_along(task_groups))
     } else {
       empty_group_name <- is.na(group_names) | trimws(group_names) == ""
-      group_names[empty_group_name] <-
-        paste0("Group_", which(empty_group_name))
+      group_names[empty_group_name] <- paste0("Group_", which(empty_group_name))
     }
     
     rownames(B_hat) <- first_feature_names
@@ -1095,13 +990,11 @@
   
   p <- nrow(beta)
   
-  if (is.null(p) || p < 1L || ncol(beta) != K ||
-      !identical(dim(selection_beta), dim(beta))) {
+  if (is.null(p) || p < 1L || ncol(beta) != K || identical(dim(selection_beta), dim(beta))) {
     stop("beta must be a p by K matrix, with one column per task.")
   }
   
-  if (anyNA(beta) || any(!is.finite(beta)) ||
-      anyNA(selection_beta) || any(!is.finite(selection_beta))) {
+  if (anyNA(beta) || any(!is.finite(beta)) || anyNA(selection_beta) || any(!is.finite(selection_beta))) {
     stop("beta must contain only finite values.")
   }
   
@@ -1113,13 +1006,11 @@
     stop("tol must be one positive finite number.")
   }
   
-  if (length(max_iter) != 1L || max_iter < 1L ||
-      max_iter != as.integer(max_iter)) {
+  if (length(max_iter) != 1L || max_iter < 1L || max_iter != as.integer(max_iter)) {
     stop("max_iter must be a positive integer.")
   }
   
-  if (length(selection_tol) != 1L ||
-      !is.finite(selection_tol) || selection_tol < 0) {
+  if (length(selection_tol) != 1L || !is.finite(selection_tol) || selection_tol < 0) {
     stop("selection_tol must be one nonnegative finite number.")
   }
   
@@ -1213,12 +1104,8 @@
       
       task$delta <- as.numeric(task$delta)
       
-      if (length(task$delta) != n[k] || anyNA(task$delta) ||
-          !all(task$delta %in% c(0, 1)) || any(task$y < 0)) {
-        stop(paste0(
-          "AFT task ", k,
-          " requires nonnegative times and a length-n 0/1 delta vector."
-        ))
+      if (length(task$delta) != n[k] || anyNA(task$delta) || !all(task$delta %in% c(0, 1)) || any(task$y < 0)) {
+        stop(paste0( "AFT task ", k, " requires nonnegative times and a length-n 0/1 delta vector." ))
       }
     }
     
@@ -1351,7 +1238,7 @@
   ## 6. Small AUC helper
   ## ============================================================
   
-  .auc_rank <- function(y, prob) {
+.auc_rank <- function(y, prob) {
     
     keep <- is.finite(y) & is.finite(prob)
     
@@ -1366,12 +1253,7 @@
     }
     
     r <- rank(prob)
-    
-    auc <- (
-      sum(r[y == 1]) -
-        n1 * (n1 + 1) / 2
-    ) / (n1 * n0)
-    
+    auc <- (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
     auc
   }
   
@@ -1383,9 +1265,7 @@
   for (k in seq_len(K)) {
     
     task <- tasks_work[[k]]
-    
     type_k <- task$type
-    
     design <- as.matrix(task$x[, feature, drop = FALSE])
     
     nk <- nrow(design)
@@ -1405,7 +1285,6 @@
       )
       
       coef_k <- fit$coefficients
-      
       coef_k[is.na(coef_k)] <- 0
       
       fitted_k <- as.vector(
@@ -1413,32 +1292,23 @@
       )
       
       residual_k <- yk - fitted_k
-      
       score_resid_k <- residual_k
       
       
       ## mean squared loss / 2
       
       loss_k <- mean(residual_k^2) / 2
-      
-      
       MSE[k] <- mean(residual_k^2)
-      
       MAE[k] <- mean(abs(residual_k))
       
       
       ## Hessian of squared loss
       
       Hk <- crossprod(design) / nk
-      
-      
       refit_beta[feature, k] <- coef_k
-      
       residuals[1:nk, k] <- residual_k
-      
       score_residuals[1:nk, k] <- score_resid_k
-      
-      com.loglike[k] <- 2 * loss_k
+      com.loglike[k] <- 2 * loss_k * nk #total loss
       
       
       ## ----------------------------------------------------------
@@ -1456,16 +1326,13 @@
         tau_k <- tau_effective[k]
       } else {
         tau_k <- task$tau
-        
         if (is.null(tau_k)) {
           tau_k <- 1.45
         }
       }
       
       if (length(tau_k) != 1L || !is.finite(tau_k) || tau_k <= 0) {
-        stop(paste0(
-          "A positive finite Huber threshold is required for task ", k, "."
-        ))
+        stop(paste0("A positive finite Huber threshold is required for task ", k, "."))
       }
       
       
@@ -1477,25 +1344,20 @@
         
         fn = function(b) {
           
-          .cont_loss(
-            design,
-            yk,
-            b,
-            tau = tau_k,
-            method = type_k
-          )[[2]]
+          .cont_loss(design,
+                     yk,
+                     b,
+                     tau = tau_k,
+                     method = type_k)[[2]]
           
         },
         
         gr = function(b) {
-          
-          .cont_loss(
-            design,
-            yk,
-            b,
-            tau = tau_k,
-            method = type_k
-          )[[1]]
+          .cont_loss(design,
+                     yk,
+                     b,
+                     tau = tau_k,
+                     method = type_k)[[1]]
           
         },
         
@@ -1508,39 +1370,26 @@
       )
       
       if (fit$convergence != 0L) {
-        warning(paste0(
-          "Huber refit did not fully converge for task ", k,
-          ": ", fit$message
-        ))
+        warning(paste0("Huber refit did not fully converge for task ", k,": ", fit$message))
       }
       
       
       coef_k <- fit$par
-      
-      
-      out <- .cont_loss(
-        design,
-        yk,
-        coef_k,
-        tau = tau_k,
-        method = type_k
-      )
+      out <- .cont_loss(design,
+                        yk,
+                        coef_k,
+                        tau = tau_k,
+                        method = type_k)
       
       
       loss_k <- out[[2]]
-      
       tau_final <- out[[3]]
-      
       residual_k <- out[[4]]
-      
       score_resid_k <- out[[5]]
-      
-      
       fitted_k <- yk - residual_k
       
       
       MSE[k] <- mean(residual_k^2)
-      
       MAE[k] <- mean(abs(residual_k))
       
       
@@ -1549,23 +1398,14 @@
       ## observations inside Huber threshold contribute
       ## quadratic curvature
       
-      huber_weight <- as.numeric(
-        abs(residual_k) <= tau_final
-      )
+      huber_weight <- as.numeric(abs(residual_k) <= tau_final)
       
-      Hk <- crossprod(
-        design,
-        design * huber_weight
-      ) / nk
-      
+      Hk <- crossprod(design, design * huber_weight) / nk
       
       refit_beta[feature, k] <- coef_k
-      
       residuals[1:nk, k] <- residual_k
-      
       score_residuals[1:nk, k] <- score_resid_k
-      
-      com.loglike[k] <- 2 * loss_k
+      com.loglike[k] <- 2 * loss_k * nk #total loss
       
       
       ## ----------------------------------------------------------
@@ -1577,75 +1417,38 @@
     ) {
       
       yk <- as.numeric(task$y)
-      
-      
-      fit <- glm.fit(
-        x = design,
-        y = yk,
-        family = binomial(link = "logit")
-      )
-      
+      fit <- glm.fit(x = design,
+                     y = yk,
+                     family = binomial(link = "logit"))
       
       coef_k <- fit$coefficients
-      
       coef_k[!is.finite(coef_k)] <- 0
-      
-      
-      eta <- as.vector(
-        design %*% coef_k
-      )
-      
+      eta <- as.vector(design %*% coef_k)
       prob <- plogis(eta)
       
       
       ## keep away from exactly 0/1
       
-      prob_safe <- pmin(
-        pmax(prob, 1e-12),
-        1 - 1e-12
-      )
-      
-      
-      residual_k <- yk - prob
-      
-      score_resid_k <- residual_k
-      
-      
-      loss_k <- -mean(
-        yk * log(prob_safe) +
-          (1 - yk) * log(1 - prob_safe)
-      )
-      
-      
-      DEV[k] <- -2 * sum(
-        yk * log(prob_safe) +
-          (1 - yk) * log(1 - prob_safe)
-      )
-      
-      
-      AUC[k] <- .auc_rank(
-        yk,
-        prob
-      )
+      prob_safe <- pmin(pmax(prob, 1e-12), 1 - 1e-12)
+       
+      residual_k <- yk - prob 
+      score_resid_k <- residual_k 
+      loss_k <- -mean( yk * log(prob_safe) + (1 - yk) * log(1 - prob_safe))
+      DEV[k] <- -2 * sum( yk * log(prob_safe) + (1 - yk) * log(1 - prob_safe) )
+      AUC[k] <- .auc_rank(yk, prob)
       
       
       ## Logistic Hessian
       
       w <- prob * (1 - prob)
       
-      Hk <- crossprod(
-        design,
-        design * w
-      ) / nk
+      Hk <- crossprod(design, design * w) / nk
       
       
-      refit_beta[feature, k] <- coef_k
-      
-      residuals[1:nk, k] <- residual_k
-      
-      score_residuals[1:nk, k] <- score_resid_k
-      
-      com.loglike[k] <- 2 * loss_k
+      refit_beta[feature, k] <- coef_k 
+      residuals[1:nk, k] <- residual_k 
+      score_residuals[1:nk, k] <- score_resid_k 
+      com.loglike[k] <- 2 * loss_k * nk #total loss
       
       
       ## ----------------------------------------------------------
@@ -1660,7 +1463,6 @@
       ## task$y is observed time and task$delta is event status.
       
       time_k <- as.numeric(task$y)
-      
       delta_k <- as.numeric(task$delta)
       
       
@@ -1671,25 +1473,11 @@
         par = beta_start,
         
         fn = function(b) {
-          
-          .aft_exp_loss(
-            design,
-            time_k,
-            delta_k,
-            b
-          )[[2]]
-          
+          .aft_exp_loss(design, time_k, delta_k, b)[[2]]
         },
         
         gr = function(b) {
-          
-          .aft_exp_loss(
-            design,
-            time_k,
-            delta_k,
-            b
-          )[[1]]
-          
+          .aft_exp_loss(design, time_k, delta_k, b )[[1]]
         },
         
         method = "BFGS",
@@ -1701,30 +1489,21 @@
       )
       
       if (fit$convergence != 0L) {
-        warning(paste0(
-          "AFT refit did not fully converge for task ", k,
-          ": ", fit$message
-        ))
+        warning(paste0("AFT refit did not fully converge for task ", k,": ", fit$message))
       }
       
       
       coef_k <- fit$par
       
       
-      out <- .aft_exp_loss(
-        design,
-        time_k,
-        delta_k,
-        coef_k
-      )
-      
-      
-      loss_k <- out[[2]]
-      
-      score_resid_k <- out[[3]]
-      
-      hazard_k <- out[[4]]
-      
+      out <- .aft_exp_loss(design,
+                           time_k,
+                           delta_k,
+                           coef_k)
+       
+      loss_k <- out[[2]] 
+      score_resid_k <- out[[3]] 
+      hazard_k <- out[[4]] 
       eta <- out[[5]]
       
       
@@ -1734,11 +1513,8 @@
       ##
       ## It should NOT be interpreted as y - fitted value.
       
-      residual_k <- score_resid_k
-      
-      
-      AFT_loss[k] <- loss_k
-      
+      residual_k <- score_resid_k 
+      AFT_loss[k] <- loss_k 
       Event_rate[k] <- mean(delta_k)
       
       
@@ -1748,19 +1524,12 @@
       
       aft_weight <- time_k * hazard_k
       
-      Hk <- crossprod(
-        design,
-        design * aft_weight
-      ) / nk
-      
-      
-      refit_beta[feature, k] <- coef_k
-      
-      residuals[1:nk, k] <- residual_k
-      
-      score_residuals[1:nk, k] <- score_resid_k
-      
-      com.loglike[k] <- 2 * loss_k
+      Hk <- crossprod(design,design * aft_weight) / nk
+       
+      refit_beta[feature, k] <- coef_k 
+      residuals[1:nk, k] <- residual_k 
+      score_residuals[1:nk, k] <- score_resid_k 
+      com.loglike[k] <- 2 * loss_k * nk #total loss
       
       
       ## ----------------------------------------------------------
@@ -1770,12 +1539,7 @@
     } else {
       
       stop(
-        paste0(
-          "Unknown task type for task ",
-          k,
-          ": ",
-          type_k
-        )
+        paste0("Unknown task type for task ",k,": ",type_k)
       )
       
     }
@@ -1787,10 +1551,7 @@
     ## X_i * score residual_i
     ## ========================================================
     
-    score_contribution[[k]] <-
-      design * score_resid_k
-    
-    
+    score_contribution[[k]] <- design * score_resid_k 
     hessian_list[[k]] <- Hk
     
   }
@@ -1800,9 +1561,7 @@
   ## 8. Sandwich-type effective degree of freedom
   ## ============================================================
   
-  H <- as.matrix(
-    Matrix::bdiag(hessian_list)
-  )
+  H <- as.matrix(Matrix::bdiag(hessian_list))
   
   
   ## ----------------------------------------------------------
@@ -1816,45 +1575,25 @@
   ## block-diagonal covariance.
   ## ----------------------------------------------------------
   
-  if (
-    paired_tasks &&
-    length(unique(n)) == 1
-  ) {
-    
-    score_all <- do.call(
-      cbind,
-      score_contribution
-    )
-    
+  if (paired_tasks && length(unique(n)) == 1) {
+    score_all <- do.call(cbind,score_contribution)
     J <- cov(score_all)
-    
-    
   } else {
-    
     J_list <- lapply(
       score_contribution,
       function(z) {
         
         if (nrow(z) <= 1) {
-          
           return(
-            matrix(
-              0,
-              nrow = ncol(z),
-              ncol = ncol(z)
-            )
+            matrix(0,nrow = ncol(z),ncol = ncol(z))
           )
-          
         }
-        
         cov(z)
       }
     )
     
     
-    J <- as.matrix(
-      Matrix::bdiag(J_list)
-    )
+    J <- as.matrix(Matrix::bdiag(J_list))
     
   }
   
@@ -1865,31 +1604,17 @@
   
   ridge <- 1e-8
   
-  H_stable <- H +
-    diag(ridge, nrow(H))
+  H_stable <- H + diag(ridge, nrow(H))
   
   
   degree_of_freedom <- tryCatch(
-    
     {
-      
-      sum(
-        diag(
-          J %*%
-            solve(H_stable)
-        )
-      )
-      
+      sum(diag(J%*%solve(H_stable)))
     },
     
     error = function(e) {
-      
-      warning(
-        "Degree-of-freedom calculation failed."
-      )
-      
+      warning("Degree-of-freedom calculation failed.")
       NA_real_
-      
     }
     
   )
@@ -1899,21 +1624,13 @@
   ## 9. Composite information criterion
   ## ============================================================
   
-  compo_likelihood <- sum(
-    com.loglike * import_w
-  )
+  compo_likelihood <- sum( com.loglike * import_w )
   
   
   if (is.finite(degree_of_freedom)) {
     
-    df_penalty <-
-      alpha *
-      degree_of_freedom *
-      log(max(p1, 2))
-    
-    info_criterion <-
-      compo_likelihood +
-      df_penalty
+    df_penalty <- alpha * degree_of_freedom * log(max(p1, 2)) 
+    info_criterion <- compo_likelihood + df_penalty
     
   } else {
     
@@ -1937,27 +1654,15 @@
   ## Regression tasks
   ## ----------------------------------------------------------
   
-  reg_id <- which(
-    type %in%
-      c(
-        "regression",
-        "Huber regression",
-        "adaptive Huber"
-      )
-  )
+  reg_id <- which( type %in% c( "regression", "Huber regression", "adaptive Huber" ) )
   
   
   Reg_Error <- NULL
   
   if (length(reg_id) > 0) {
     
-    Reg_Error <- rbind(
-      MSE = MSE[reg_id],
-      MAE = MAE[reg_id]
-    )
-    
-    colnames(Reg_Error) <-
-      task_names[reg_id]
+    Reg_Error <- rbind( MSE = MSE[reg_id], MAE = MAE[reg_id] ) 
+    colnames(Reg_Error) <- task_names[reg_id]
     
   }
   
@@ -1975,13 +1680,8 @@
   
   if (length(logit_id) > 0) {
     
-    Class_Perform <- rbind(
-      AUC = AUC[logit_id],
-      DEV = DEV[logit_id]
-    )
-    
-    colnames(Class_Perform) <-
-      task_names[logit_id]
+    Class_Perform <- rbind( AUC = AUC[logit_id], DEV = DEV[logit_id] ) 
+    colnames(Class_Perform) <- task_names[logit_id]
     
   }
   
@@ -1997,15 +1697,9 @@
   
   Surv_Perform <- NULL
   
-  if (length(aft_id) > 0) {
-    
-    Surv_Perform <- rbind(
-      AFT_Loss = AFT_loss[aft_id],
-      Event_Rate = Event_rate[aft_id]
-    )
-    
-    colnames(Surv_Perform) <-
-      task_names[aft_id]
+  if (length(aft_id) > 0) { 
+    Surv_Perform <- rbind( AFT_Loss = AFT_loss[aft_id], Event_Rate = Event_rate[aft_id] ) 
+    colnames(Surv_Perform) <- task_names[aft_id]
     
   }
   
@@ -2014,31 +1708,18 @@
   ## 11. Overall task summary
   ## ============================================================
   
-  Task_Performance <- data.frame(
-    
-    Task = seq_len(K),
-    
-    Task_Name = task_names,
-    
-    Type = type,
-    
-    N = n,
-    
-    MSE = MSE,
-    
-    MAE = MAE,
-    
-    AUC = AUC,
-    
-    Deviance = DEV,
-    
-    AFT_Loss = AFT_loss,
-    
-    Event_Rate = Event_rate,
-    
-    Composite_Loss =
-      com.loglike,
-    
+  Task_Performance <- data.frame( 
+    Task = seq_len(K), 
+    Task_Name = task_names, 
+    Type = type, 
+    N = n, 
+    MSE = MSE, 
+    MAE = MAE, 
+    AUC = AUC, 
+    Deviance = DEV, 
+    AFT_Loss = AFT_loss, 
+    Event_Rate = Event_rate, 
+    Composite_Loss = com.loglike, 
     stringsAsFactors = FALSE
     
   )
@@ -2048,35 +1729,16 @@
   ## 12. Return results
   ## ============================================================
   
-  Results <- list(
-    
-    Bayesian_Information =
-      Bayesian_Information,
-    
-    Selected_Features =
-      feature,
-    
-    Refit_beta =
-      refit_beta,
-    
-    Task_Performance =
-      Task_Performance,
-    
-    Reg_Error =
-      Reg_Error,
-    
-    Class_Perform =
-      Class_Perform,
-    
-    Surv_Perform =
-      Surv_Perform,
-    
-    Residuals =
-      residuals,
-    
-    Score_Residuals =
-      score_residuals
-    
+  Results <- list( 
+    Bayesian_Information = Bayesian_Information, 
+    Selected_Features = feature, 
+    Refit_beta = refit_beta, 
+    Task_Performance = Task_Performance, 
+    Reg_Error = Reg_Error, 
+    Class_Perform = Class_Perform, 
+    Surv_Perform = Surv_Perform, 
+    Residuals = residuals, 
+    Score_Residuals = score_residuals 
   )
   
   
